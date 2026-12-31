@@ -29,9 +29,3 @@ west build -b nrf52840dk/nrf52840 .
 A successful build produces `build/zephyr/zephyr.hex` and `build/zephyr/zephyr.elf`. You can check the build without a board connected.
 
 Build verified with [Zephyr `ff4dc62f0e52`](https://github.com/zephyrproject-rtos/zephyr/commit/ff4dc62f0e52), Zephyr SDK 0.17.0 and west 1.2.0. Hardware behavior is untested.
-
-## SNES controller mod
-
-The blue board just to the right of the battery has a red ceramic antenna. Its diagonal chip, two buttons and pin labels match the [Waveshare ESP32-S3-Zero layout](https://docs.waveshare.com/ESP32-S3-Zero#pinout). The Zephyr build above targets a different board, the Nordic nRF52840 DK.
-
-![SNES controller mod showing the open shell, battery, wiring and blue microcontroller board with a red antenna](docs/snes-controller-mod.jpg)
