@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="1080" viewBox="0 0 1200 1080" role="img" aria-labelledby="title desc"
+     font-family="Arial, Helvetica, sans-serif" fill="#15343a">
+  <title id="title">SNES switch wiring for XIAO nRF52840, revision 0004</title>
+  <desc id="desc">Component side with USB-C at the top. Each normally open switch connects its own
+    input to common ground when pressed. Up D5, right D1, down D3, left D2. HID buttons 1 to 8
+    use D0, D4, D6, D7, D8, D9, Arduino 19 and 20. Sleep and wake use D10. The enlarged empty
+    MIC1 footprint shows likely blue and green lead locations for 19 and 20. Verify continuity.</desc>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.2" fill="#dedbcc"/>
+    </pattern>
+    <g id="contact" fill="#fffaf0" stroke="#19373e" stroke-width="5" stroke-linecap="round">
+      <path d="M-27 0 19 -22"/>
+      <circle cx="-27" r="7"/><circle cx="27" r="7"/>
+    </g>
+    <g id="node" fill="#19373e"><circle r="7"/></g>
+    <g id="pad">
+      <path d="M0 -22H30a22 22 0 0 1 0 44H0Z" fill="#f0bf67"/>
+      <circle cx="29" r="11" fill="#152a32" stroke="#ffe1a0" stroke-width="3"/>
+    </g>
+    <g id="padRow">
+      <use xlink:href="#pad" x="360"/>
+      <use xlink:href="#pad" transform="translate(840 0) scale(-1 1)"/>
+    </g>
+    <!-- Left and right branches share the same continuous outer ground bus. -->
+    <g id="leftSwitch">
+      <path d="M54 0H116" stroke="#19373e" stroke-width="5"/>
+      <path d="M170 0H360" stroke="currentColor" stroke-width="5"/>
+      <use xlink:href="#contact" x="143"/>
+      <use xlink:href="#node" x="54"/>
+    </g>
+    <g id="rightSwitch">
+      <path d="M1084 0H1146" stroke="#19373e" stroke-width="5"/>
+      <path d="M840 0H1030" stroke="currentColor" stroke-width="5"/>
+      <use xlink:href="#contact" x="1057"/>
+      <use xlink:href="#node" x="1146"/>
+    </g>
+    <path id="arrow" d="M-11 0H11M2 -9 11 0 2 9" stroke="#08746a" stroke-width="5"
+          fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+
+  <rect width="1200" height="1080" rx="20" fill="#fbf8ed"/>
+  <rect x="24" y="117" width="1152" height="886" fill="url(#grid)"/>
+  <g transform="translate(48 25)">
+    <path d="M33 4H101a30 30 0 1 1 -21 51H54A30 30 0 1 1 33 4Z"
+          fill="#e6e5d9" stroke="#15343a" stroke-width="4"/>
+    <path d="M26 17H38V27H48V39H38V49H26V39H16V27H26Z"/>
+    <path d="M58 39l5 -5M70 39l5 -5" stroke="#15343a" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#744ba3">
+      <circle cx="102" cy="21" r="6"/><circle cx="115" cy="33" r="6"/>
+      <circle cx="89" cy="33" r="6"/><circle cx="102" cy="45" r="6"/>
+    </g>
+  </g>
+  <text x="210" y="73" font-size="45" font-weight="bold">SNES button wiring</text>
+  <g text-anchor="end">
+    <text x="1150" y="50" font-size="24" font-weight="bold" letter-spacing="1">REV 0004</text>
+    <text x="1150" y="83" font-size="25">Component side · USB-C up</text>
+  </g>
+  <path d="M48 112H1152" stroke="#c4cdc3" stroke-width="2"/>
+
+  <!-- Front view. The gold edge contacts follow the component-side pad order. -->
+  <rect x="360" y="161" width="480" height="563" rx="47" fill="#162d35" stroke="#0a2127" stroke-width="5"/>
+  <rect x="373" y="174" width="454" height="537" rx="37" fill="none" stroke="#3c5457" stroke-width="2"/>
+  <g stroke="#425d60" stroke-width="3" fill="none">
+    <path d="M481 177V293L506 318M472 186V300L497 325M714 193V275L692 297V318"/>
+    <path d="M517 590V610L489 638V684H543M537 590V613L507 643V670H543M675 608L704 637"/>
+  </g>
+  <g stroke="#87969b" stroke-width="3">
+    <rect x="495" y="139" width="210" height="157" rx="12" fill="#dfe4de"/>
+    <rect x="497" y="139" width="206" height="25" rx="11" fill="#b0bec1"/>
+    <path d="M518 151H682" stroke="#354f56" stroke-width="8" stroke-linecap="round"/>
+    <path d="M515 179V277M685 179V277"/>
+  </g>
+  <text x="600" y="240" text-anchor="middle" font-size="30" font-weight="bold">USB-C</text>
+  <rect x="478" y="319" width="244" height="293" rx="18" fill="#dce2df" stroke="#97a6a5" stroke-width="5"/>
+  <rect x="488" y="329" width="224" height="273" rx="12" fill="#f3f3ea"/>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="600" y="403" font-size="25" fill="#476269">Seeed Studio</text>
+    <text x="600" y="475" font-size="62" letter-spacing="2">XIAO</text>
+    <text x="600" y="522" font-size="35">nRF52840</text>
+    <path d="M546 559H654" stroke="#889c99" stroke-width="3"/>
+  </g>
+  <rect x="538" y="651" width="123" height="43" rx="6" fill="#d0d9d9"/>
+  <rect x="550" y="651" width="99" height="43" rx="3" fill="#2f6288"/>
+  <path d="M563 663H635M563 681H599" stroke="#cbdce2" stroke-width="5"/>
+  <g id="mic-locator" transform="translate(687 647) scale(1 .85)">
+    <rect width="76" height="80" rx="7" stroke="#ffcf71" stroke-width="3" fill="#0f2228"/>
+    <path d="M12 16H31M45 16H64M12 40H31M12 64H31" stroke="#d6d9d1" stroke-width="12"/>
+    <path d="M45 40H64" stroke="#4dd7ad" stroke-width="12"/>
+    <path d="M45 64H64" stroke="#8ebcfa" stroke-width="12"/>
+  </g>
+  <use xlink:href="#padRow" y="222"/><use xlink:href="#padRow" y="290"/>
+  <use xlink:href="#padRow" y="358"/><use xlink:href="#padRow" y="426"/>
+  <use xlink:href="#padRow" y="494"/><use xlink:href="#padRow" y="562"/>
+  <use xlink:href="#padRow" y="630"/>
+  <g text-anchor="middle" font-size="27" fill="#fffaf0" font-weight="bold">
+    <text x="444" y="231">D0</text><text x="752" y="230" font-size="23" fill="#c4cccc">VUSB</text>
+    <text x="444" y="299">D1</text><text x="754" y="299" font-size="25">GND</text>
+    <text x="444" y="367">D2</text><text x="756" y="367" font-size="25" fill="#c4cccc">3V3</text>
+    <text x="444" y="435">D3</text><text x="756" y="435">D10</text>
+    <text x="444" y="503">D4</text><text x="756" y="503">D9</text>
+    <text x="444" y="571">D5</text><text x="756" y="571">D8</text>
+    <text x="444" y="639">D6</text><text x="756" y="639">D7</text>
+  </g>
+
+  <path d="M54 222V1000H1146V290H840" fill="none" stroke="#19373e" stroke-width="5" stroke-linejoin="round"/>
+  <text x="993" y="272" text-anchor="middle" font-size="27" font-weight="bold">Common GND</text>
+  <g font-weight="bold" font-size="29" text-anchor="middle" color="#7543a2" fill="#653891">
+    <g id="hid1-d0" transform="translate(0 222)"><use xlink:href="#leftSwitch"/><text x="261" y="-14">HID 1</text></g>
+    <g id="hid2-d4" transform="translate(0 494)"><use xlink:href="#leftSwitch"/><text x="261" y="-14">HID 2</text></g>
+    <g id="hid3-d6" transform="translate(0 630)"><use xlink:href="#leftSwitch"/><text x="261" y="-14">HID 3</text></g>
+    <g id="hid4-d7" transform="translate(0 630)"><use xlink:href="#rightSwitch"/><text x="939" y="-14">HID 4</text></g>
+    <g id="hid5-d8" transform="translate(0 562)"><use xlink:href="#rightSwitch"/><text x="939" y="-14">HID 5</text></g>
+    <g id="hid6-d9" transform="translate(0 494)"><use xlink:href="#rightSwitch"/><text x="939" y="-14">HID 6</text></g>
+    <g id="sleep-d10" transform="translate(0 426)" color="#ba4a22" fill="#a63b17">
+      <use xlink:href="#rightSwitch"/><text x="940" y="-14" font-size="25">Sleep / wake</text>
+    </g>
+  </g>
+  <g font-size="29" font-weight="bold" color="#08746a" fill="#066a60">
+    <g id="right-d1" transform="translate(0 290)">
+      <use xlink:href="#leftSwitch"/><use xlink:href="#arrow" transform="translate(211 -24)"/>
+      <text x="237" y="-14">Right</text>
+    </g>
+    <g id="left-d2" transform="translate(0 358)">
+      <use xlink:href="#leftSwitch"/><use xlink:href="#arrow" transform="translate(211 -24) rotate(180)"/>
+      <text x="237" y="-14">Left</text>
+    </g>
+    <g id="down-d3" transform="translate(0 426)">
+      <use xlink:href="#leftSwitch"/><use xlink:href="#arrow" transform="translate(211 -24) rotate(90)"/>
+      <text x="237" y="-14">Down</text>
+    </g>
+    <g id="up-d5" transform="translate(0 562)">
+      <use xlink:href="#leftSwitch"/><use xlink:href="#arrow" transform="translate(211 -24) rotate(-90)"/>
+      <text x="237" y="-14">Up</text>
+    </g>
+  </g>
+
+  <!-- Same orientation as the board above. Only the MIC1 signal pads used in 0004 are wired. -->
+  <path d="M687 716 486 770M763 716 755 770" stroke="#99702a" stroke-dasharray="9 6" stroke-width="3"/>
+  <g transform="translate(93 806)">
+    <text font-size="32" font-weight="bold">MIC1 detail</text>
+    <text y="40" font-size="24">Empty microphone footprint</text>
+    <text y="94" font-size="24">The photo suggests these</text>
+    <text y="126" font-size="24">wire colors. Verify continuity.</text>
+  </g>
+  <rect x="475" y="770" width="290" height="198" rx="16" fill="#162d35" stroke="#bc8a36" stroke-width="4"/>
+  <g fill="#d1d7d1">
+    <rect x="497" y="787" width="99" height="42" rx="6"/>
+    <rect x="497" y="848" width="99" height="42" rx="6"/>
+    <rect x="497" y="909" width="99" height="42" rx="6"/>
+    <rect x="644" y="787" width="99" height="42" rx="6"/>
+  </g>
+  <g font-weight="bold" text-anchor="middle" font-size="26">
+    <g id="hid8-d20" transform="translate(0 869)" color="#09764f">
+      <rect x="644" y="-21" width="99" height="42" rx="6" fill="#96e6c4"/>
+      <text x="693" y="9">20</text>
+      <path d="M743 0H840" stroke="#09764f" stroke-width="5"/>
+      <use xlink:href="#rightSwitch"/><text x="884" y="-14" fill="#07613f">Green · HID 8</text>
+    </g>
+    <g id="hid7-d19" transform="translate(0 930)" color="#275ab3">
+      <rect x="644" y="-21" width="99" height="42" rx="6" fill="#a9d0ff"/>
+      <text x="693" y="9">19</text>
+      <path d="M743 0H840" stroke="#275ab3" stroke-width="5"/>
+      <use xlink:href="#rightSwitch"/><text x="884" y="-14" fill="#204d9b">Blue · HID 7</text>
+    </g>
+  </g>
+  <use xlink:href="#node" x="600" y="1000"/>
+  <path d="M600 1000V1030M575 1030H625M583 1041H617M592 1052H608" stroke="#19373e" stroke-width="5"/>
+  <g font-size="26" font-weight="bold">
+    <text x="54" y="1051">Open = HIGH</text>
+    <text x="1146" y="1051" text-anchor="end">Pressed = LOW</text>
+  </g>
+</svg>

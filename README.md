@@ -6,9 +6,35 @@ I put a **Seeed Studio XIAO nRF52840** inside an SNES controller to turn it into
 
 The Arduino sketch reads the D-pad and eight buttons. Press up and right together and the host gets one diagonal direction. Hold it there and the sketch waits for a change before sending another HID report.
 
-[**Arduino sketch**](SNES_Gamepad/SNES_Gamepad.ino) · [Build](#build-the-gamepad) · [Bench photos](#power-test) · [Changelog](CHANGELOG.md)
+[**Arduino sketch**](SNES_Gamepad/SNES_Gamepad.ino) · [Wiring](#wiring) · [Build](#build-the-gamepad) · [Bench photos](#power-test) · [Changelog](CHANGELOG.md)
 
 <br clear="right">
+
+## Wiring
+
+Hold the XIAO **component side up, with USB-C at the top**. [Revision 0004](SNES_Gamepad/SNES_Gamepad.ino) reads the individual switch contacts directly. Connect one side of each normally open switch to **GND** and the other to its own input. The internal pull-up keeps the input high until the switch closes.
+
+[![SNES button wiring, component side up. Each switch closes to ground. The enlarged MIC1 footprint shows the pads for HID buttons 7 and 8.](docs/hardware/snes-wiring.svg)](docs/hardware/snes-wiring.svg)
+
+| Controller input | Arduino pins in order | HID output |
+| --- | --- | --- |
+| D-pad, up / right / down / left | D5, D1, D3, D2 | Eight directions plus center |
+| Buttons 1 through 6 | D0, D4, D6, D7, D8, D9 | Bits 0 through 5 |
+| Buttons 7 and 8 | 19, 20 | Bits 6 and 7 |
+| Sleep and wake | D10 | Local control only |
+
+The sketch uses HID numbers 1–8. The photos don’t show how A, B, X, Y, L, R, Start and Select map to those numbers. To check a finished controller, open a gamepad tester and press each button in turn.
+
+### Finding buttons 7 and 8
+
+On the standard XIAO nRF52840, look just below D7 for the six pads of the unpopulated **MIC1** microphone footprint. In the [wiring photo](docs/hardware/xiao-wiring.jpg), USB-C points left. Rotate the photo clockwise a quarter turn to match the diagram.
+
+| HID button | Arduino pin | nRF52840 signal | MIC1 pad with USB-C up | Apparent wire color |
+| --- | --- | --- | --- | --- |
+| 7 | 19 | P1.10 · MIC_PWR | 1 · bottom right | Blue |
+| 8 | 20 | P1.00 · PDM_CLK | 2 · middle right | Green |
+
+The diagram pairs [Seeed’s v1.1 PCB layout (KiCad ZIP)](https://files.seeedstudio.com/wiki/XIAO-BLE/Seeed-Studio-XIAO-nRF52840V1.1-KiCad-Project-260105.zip) with the [Arduino core 1.1.9 pin map](https://github.com/Seeed-Studio/Adafruit_nRF52_Arduino/blob/1.1.9/variants/Seeed_XIAO_nRF52840/variant.cpp#L32-L50). The NFC pads on the back use Arduino pins 30 and 31. **Disconnect USB and battery power before checking continuity.** The photo alone can’t confirm where the wires end.
 
 ## Power test
 
@@ -35,17 +61,7 @@ With the board package installed, you can also compile from the repository root.
 arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840 SNES_Gamepad
 ```
 
-## Inputs and sleep
-
-The sketch uses internal pull-ups. A low input means pressed. These are Arduino pin numbers in the order the sketch reads them.
-
-| Control | Arduino pins | HID output |
-| --- | --- | --- |
-| D-pad, up / right / down / left | 5, 1, 3, 2 | Eight directions plus center |
-| Buttons 1 through 8 | 0, 4, 6, 7, 8, 9, 19, 20 | Bits 0 through 7 |
-| Sleep and wake | 10 | Local control |
-
-**Check the last two button connections before wiring.** The [Seeed 1.1.9 pin map](https://github.com/Seeed-Studio/Adafruit_nRF52_Arduino/blob/1.1.9/variants/Seeed_XIAO_nRF52840/variant.cpp#L32-L50) maps 19 and 20 to P1.10 and P1.00. The NFC pads use 30 and 31. The photos don’t establish where buttons 7 and 8 were soldered.
+## Sleep and wake
 
 - **Connected** — Press and release D10 to sleep. The sketch also sleeps after ten minutes without an ordinary button press. Holding an ordinary button keeps it awake. D-pad movement alone leaves the timer running.
 - **Disconnected** — The one-minute timer starts when advertising first begins at boot. A disconnect after that minute can put the board to sleep immediately.
