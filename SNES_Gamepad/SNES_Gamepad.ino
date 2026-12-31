@@ -1,6 +1,6 @@
 /*
  * SNES Gamepad 002 for Seeed Studio XIAO nRF52840
- * Revision 003, January 30, 2025
+ * Revision 0004, February 5, 2025
  *
  * The pin arrays below use Arduino indices. D10 controls sleep and wake.
  * See CHANGELOG.md for version differences.
@@ -41,9 +41,12 @@ static const uint8_t SLEEP_PIN = 10;
 //--------------------------------------------------------------------
 // Global Variables
 //--------------------------------------------------------------------
-// 10-minute auto-shutoff
+// 10-minute auto-shutoff (when connected)
 const unsigned long SLEEP_TIMEOUT_MS = 10UL * 60UL * 1000UL;
 unsigned long lastPressTime = 0;
+
+// 1-minute auto-shutoff if not paired (advertising timeout)
+unsigned long advertisingStartTime = 0;
 
 //--------------------------------------------------------------------
 // Forward Declarations
@@ -51,6 +54,29 @@ unsigned long lastPressTime = 0;
 void startAdv(void);
 void handleSleepCheck();
 void goToDeepSleep();
+
+//--------------------------------------------------------------------
+// Fast Pin Read for nRF52840
+// Using the g_ADigitalPinMap[] from the nRF52 Arduino core
+//--------------------------------------------------------------------
+extern "C" {
+  extern const uint32_t g_ADigitalPinMap[];
+}
+
+bool fastPinRead(uint8_t pin)
+{
+  uint32_t nrfPin = g_ADigitalPinMap[pin];
+  if (nrfPin < 32) {
+    // Port 0
+    return ((NRF_P0->IN & (1 << nrfPin)) == 0);
+  } else {
+    // Port 1
+    uint32_t pinInPort1 = nrfPin - 32;
+    return ((NRF_P1->IN & (1 << pinInPort1)) == 0);
+  }
+}
+
+#define READ_PIN(pin) fastPinRead(pin)
 
 //--------------------------------------------------------------------
 // Setup
@@ -69,6 +95,8 @@ void setup()
   // 2) Setup Device Info Service
   bledis.setManufacturer("DIY");
   bledis.setModel("SNES BLE via Seeed Studio XIAO nRF52840");
+  bledis.setHardwareRev("0xC1A0:0x0C10");  // Hardware revision string
+  bledis.setSerialNum("SNES-002");          // Your unique identifier here
   bledis.begin();
 
   // 3) Begin BLE HID Gamepad
@@ -76,8 +104,9 @@ void setup()
 
   // 4) Start advertising
   startAdv();
+  advertisingStartTime = millis(); // Record the time when advertising started
 
-  // 5) Configure pins as INPUT_PULLUP
+  // 5) Configure DPAD & Button pins as INPUT_PULLUP
   for (uint8_t i = 0; i < 4; i++) {
     pinMode(dpadPins[i], INPUT_PULLUP);
   }
@@ -85,12 +114,13 @@ void setup()
     pinMode(buttonPins[i], INPUT_PULLUP);
   }
 
+  // 6) Sleep pin as INPUT_PULLUP
   pinMode(SLEEP_PIN, INPUT_PULLUP);
 
-  // Record initial time
+  // Record initial time for button press inactivity
   lastPressTime = millis();
 
-  // 6) Initialize the gamepad report to neutral
+  // 7) Initialize the gamepad report to neutral
   gp.x       = 0;
   gp.y       = 0;
   gp.z       = 0;
@@ -106,92 +136,82 @@ void setup()
 //--------------------------------------------------------------------
 void loop()
 {
-  // If not connected, just check for sleep
+  // If not connected, check advertising timeout (1 minute)
   if (!Bluefruit.connected()) {
     handleSleepCheck();
     return;
   }
 
   // --- Read DPAD pins (Up, Right, Down, Left) ---
-  bool up    = (digitalRead(dpadPins[0]) == LOW);
-  bool right = (digitalRead(dpadPins[1]) == LOW);
-  bool down  = (digitalRead(dpadPins[2]) == LOW);
-  bool left  = (digitalRead(dpadPins[3]) == LOW);
+  bool up    = READ_PIN(dpadPins[0]);
+  bool right = READ_PIN(dpadPins[1]);
+  bool down  = READ_PIN(dpadPins[2]);
+  bool left  = READ_PIN(dpadPins[3]);
 
-  // If any DPAD direction is pressed, update lastPressTime
-  if (up || right || down || left) {
-    lastPressTime = millis();
-  }
-
-  // Determine hat direction (including diagonals):
+  // Determine hat direction (including diagonals)
   uint8_t hatDir = GAMEPAD_HAT_CENTERED;
-
-  if (up && right) {
-    hatDir = GAMEPAD_HAT_UP_RIGHT;
-  }
-  else if (up && left) {
-    hatDir = GAMEPAD_HAT_UP_LEFT;
-  }
-  else if (down && right) {
-    hatDir = GAMEPAD_HAT_DOWN_RIGHT;
-  }
-  else if (down && left) {
-    hatDir = GAMEPAD_HAT_DOWN_LEFT;
-  }
-  else if (up) {
-    hatDir = GAMEPAD_HAT_UP;
-  }
-  else if (right) {
-    hatDir = GAMEPAD_HAT_RIGHT;
-  }
-  else if (down) {
-    hatDir = GAMEPAD_HAT_DOWN;
-  }
-  else if (left) {
-    hatDir = GAMEPAD_HAT_LEFT;
-  }
-  // else remain CENTERED
+  if      (up && right)  hatDir = GAMEPAD_HAT_UP_RIGHT;
+  else if (up && left)   hatDir = GAMEPAD_HAT_UP_LEFT;
+  else if (down && right)hatDir = GAMEPAD_HAT_DOWN_RIGHT;
+  else if (down && left) hatDir = GAMEPAD_HAT_DOWN_LEFT;
+  else if (up)           hatDir = GAMEPAD_HAT_UP;
+  else if (right)        hatDir = GAMEPAD_HAT_RIGHT;
+  else if (down)         hatDir = GAMEPAD_HAT_DOWN;
+  else if (left)         hatDir = GAMEPAD_HAT_LEFT;
 
   // --- Read Button pins (8 total) ---
   uint32_t buttonMask = 0;
-  for (uint8_t i = 0; i < 8; i++)
-  {
-    if (digitalRead(buttonPins[i]) == LOW) {
+  for (uint8_t i = 0; i < 8; i++) {
+    if (READ_PIN(buttonPins[i])) {
       buttonMask |= (1 << i);
       // If pressed, update lastPressTime
       lastPressTime = millis();
     }
   }
 
-  // Update the gamepad report: DPAD + Buttons
-  gp.hat     = hatDir;
-  gp.buttons = buttonMask;
-  blegamepad.report(&gp);
+  // Send BLE report only on change
+  static uint32_t lastButtonState = 0;
+  static uint8_t lastHatDir = GAMEPAD_HAT_CENTERED;
+  if (buttonMask != lastButtonState || hatDir != lastHatDir) {
+    lastButtonState = buttonMask;
+    lastHatDir      = hatDir;
 
-  // --- Check sleep pin ---
+    gp.hat     = hatDir;
+    gp.buttons = buttonMask;
+    blegamepad.report(&gp);
+  }
+
+  // --- Check sleep pin using digitalRead() ---
   if (digitalRead(SLEEP_PIN) == LOW) {
     Serial.println("Sleep pin pressed -> Going to deep sleep");
-    delay(50);  // short debounce
+    delay(100);  // Debounce
     goToDeepSleep();
   }
 
-  // Check inactivity -> auto-sleep
+  // Check inactivity or advertising timeout
   handleSleepCheck();
-
-  // Small delay
-  //delay(20);  //no delay - removed January 30, 2025
 }
 
 //--------------------------------------------------------------------
-// Check inactivity -> 10 minutes => deep sleep
-//--------------------------------------------------------------------
+// Check inactivity -> auto-sleep
+// If not connected: if advertising timeout (1 minute) exceeded, sleep.
+// If connected: if no button press for 10 minutes, sleep.
+ //--------------------------------------------------------------------
 void handleSleepCheck()
 {
   unsigned long now = millis();
-  if ((now - lastPressTime) >= SLEEP_TIMEOUT_MS) {
-    Serial.println("No button press for 10 minutes -> Going to deep sleep");
-    delay(50);
-    goToDeepSleep();
+  if (!Bluefruit.connected()) {
+    if (now - advertisingStartTime >= 60000) {  // 1 minute = 60,000 ms
+      Serial.println("Not paired for 1 minute -> Going to deep sleep");
+      delay(50);
+      goToDeepSleep();
+    }
+  } else {
+    if ((now - lastPressTime) >= SLEEP_TIMEOUT_MS) {
+      Serial.println("No button press for 10 minutes -> Going to deep sleep");
+      delay(50);
+      goToDeepSleep();
+    }
   }
 }
 
